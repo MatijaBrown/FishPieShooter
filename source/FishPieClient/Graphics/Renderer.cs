@@ -4,6 +4,7 @@ using FishPieClient.Core;
 using FishPieClient.Graphics.Buffers;
 using FishPieClient.Graphics.Commands;
 using FishPieClient.Graphics.Data;
+using FishPieClient.Graphics.Lighting;
 using FishPieClient.Graphics.Shaders;
 using Silk.NET.OpenGL;
 using Silk.NET.OpenGL.Extensions.ARB;
@@ -28,7 +29,9 @@ public sealed class Renderer : IDisposable
     }
 
     private readonly CommandBuffer _commandBuffer;
+    
     private readonly MultiBuffer<PersistentBuffer<CameraData>, CameraData> _cameraBuffer;
+    private readonly MultiBuffer<PersistentBuffer<PointLight>, PointLight> _lightBuffer;
     
     private readonly uint _dummyVao;
     private readonly ShaderProgram _program;
@@ -44,7 +47,10 @@ public sealed class Renderer : IDisposable
         _arbBindless = api.ArbBindless;
 
         _commandBuffer = new CommandBuffer(_gl);
+        
         _cameraBuffer = PersistentBuffer<CameraData>.CreateMultiBuffer(1, "camera_buffer", _gl);
+        _lightBuffer = PersistentBuffer<PointLight>.CreateMultiBuffer(1, "light_buffer", _gl);
+        
         _objectDataBuffer = PersistentBuffer<ObjectData>.CreateMultiBuffer(1, "object_data_buffer", _gl);
         
         _program = CreateProgram(_gl);
@@ -85,6 +91,10 @@ public sealed class Renderer : IDisposable
         scene.MaterialManager.Sync();
         _gl.BindBufferBase(BufferTargetARB.ShaderStorageBuffer, 3, scene.MaterialManager.Handle);
 
+        Span<PointLight> lightsDataView = [scene.Light];
+        _lightBuffer.Write(lightsDataView, 0);
+        _gl.BindBufferBase(BufferTargetARB.ShaderStorageBuffer, 4, _lightBuffer.Handle);
+        
         _arbBindless.ProgramUniformHandle(_program.Handle, 0, scene.TheOneTexture.Handle);
         
         _gl.MultiDrawElementsIndirect(
@@ -95,6 +105,7 @@ public sealed class Renderer : IDisposable
             0
         );
         
+        _lightBuffer.Advance();
         _commandBuffer.Advance();
         _cameraBuffer.Advance();
         _objectDataBuffer.Advance();
@@ -105,6 +116,7 @@ public sealed class Renderer : IDisposable
     {
         _gl.DeleteVertexArray(_dummyVao);
         _program.Dispose();
+        _lightBuffer.Dispose();
         _commandBuffer.Dispose();
         _cameraBuffer.Dispose();
         _objectDataBuffer.Dispose();

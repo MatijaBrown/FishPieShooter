@@ -2,6 +2,7 @@
 
 struct VertexData {
     float position[3];
+    float normal[3];
     float uv[2];
 };
 
@@ -39,6 +40,14 @@ vec3 get_position(uint index) {
     );
 }
 
+vec3 get_normal(uint index) {
+    return vec3(
+        data[index].normal[0],
+        data[index].normal[1],
+        data[index].normal[2]
+    );
+}
+
 vec2 get_uv(uint index) {
     return vec2(
         data[index].uv[0],
@@ -46,11 +55,16 @@ vec2 get_uv(uint index) {
     );
 }
 
-layout(location = 0) flat out uint material_id;
-layout(location = 1) out vec2 uv;
+layout(location = 0) flat out uint out_material_id;
+layout(location = 1) out vec2 out_uv;
+layout(location = 2) out vec3 out_normal;
+layout(location = 3) out vec4 out_frag_position;
 
 void main(void) {
-    gl_Position = projection * view * object_data[gl_DrawID].model * vec4(get_position(gl_VertexID), 1.0);
-    material_id = object_data[gl_DrawID].index;
-    uv = get_uv(gl_VertexID);
+    out_frag_position = object_data[gl_DrawID].model * vec4(get_position(gl_VertexID), 1.0);
+    gl_Position = projection * view * out_frag_position;
+
+    out_material_id = object_data[gl_DrawID].index;
+    out_uv = get_uv(gl_VertexID);
+    out_normal = get_normal(gl_VertexID);
 }

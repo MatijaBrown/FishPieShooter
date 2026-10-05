@@ -28,12 +28,12 @@ public static class Program
 
     private static GlApi? _glApi;
 
-    private static List<VertexData> Vertices(List<Vector3> positions, List<Vector2> uvs)
+    private static List<VertexData> Vertices(List<Vector3> positions, List<Vector3> normals, List<Vector2> uvs)
     {
         var vertices = new List<VertexData>(positions.Count);
-        foreach (var (pos, uv) in positions.Zip(uvs))
+        foreach (var (pos, norm, uv) in positions.Zip(normals, uvs))
         {
-            vertices.Add(new VertexData(pos, uv));
+            vertices.Add(new VertexData(pos, norm, uv));
         }
 
         return vertices;
@@ -53,6 +53,16 @@ public static class Program
             new(-1.0f, -1.0f, -1.0f),    new(1.0f, -1.0f, -1.0f),     new(1.0f, -1.0f, 1.0f)
         ];
 
+        List<Vector3> normals =
+        [
+            Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ,
+            -Vector3.UnitZ, -Vector3.UnitZ, -Vector3.UnitZ, -Vector3.UnitZ,
+            -Vector3.UnitX, -Vector3.UnitX, -Vector3.UnitX, -Vector3.UnitX,
+            Vector3.UnitX, Vector3.UnitX, Vector3.UnitX, Vector3.UnitX,
+            Vector3.UnitY, Vector3.UnitY, Vector3.UnitY, Vector3.UnitY,
+            -Vector3.UnitY, -Vector3.UnitY, -Vector3.UnitY, -Vector3.UnitY
+        ];
+
         List<Vector2> uvs =
         [
             Vector2.Zero, Vector2.UnitX, Vector2.One, Vector2.UnitY, Vector2.Zero, Vector2.UnitX, Vector2.One, Vector2.UnitY,
@@ -68,7 +78,7 @@ public static class Program
         ];
         
         return new MeshData(
-            Vertices: Vertices(positions, uvs),
+            Vertices: Vertices(positions, normals, uvs),
             Indices: indices
         );
     }
