@@ -31,7 +31,7 @@ public sealed class Renderer : IDisposable
     private readonly CommandBuffer _commandBuffer;
     
     private readonly MultiBuffer<PersistentBuffer<CameraData>, CameraData> _cameraBuffer;
-    private readonly MultiBuffer<PersistentBuffer<PointLight>, PointLight> _lightBuffer;
+    private readonly MultiBuffer<PersistentBuffer<LightData>, LightData> _lightBuffer;
     
     private readonly uint _dummyVao;
     private readonly ShaderProgram _program;
@@ -49,7 +49,7 @@ public sealed class Renderer : IDisposable
         _commandBuffer = new CommandBuffer(_gl);
         
         _cameraBuffer = PersistentBuffer<CameraData>.CreateMultiBuffer(1, "camera_buffer", _gl);
-        _lightBuffer = PersistentBuffer<PointLight>.CreateMultiBuffer(1, "light_buffer", _gl);
+        _lightBuffer = PersistentBuffer<LightData>.CreateMultiBuffer(1, "light_buffer", _gl);
         
         _objectDataBuffer = PersistentBuffer<ObjectData>.CreateMultiBuffer(1, "object_data_buffer", _gl);
         
@@ -91,8 +91,8 @@ public sealed class Renderer : IDisposable
         scene.MaterialManager.Sync();
         _gl.BindBufferBase(BufferTargetARB.ShaderStorageBuffer, 3, scene.MaterialManager.Handle);
 
-        Span<PointLight> lightsDataView = [scene.Light];
-        _lightBuffer.Write(lightsDataView, 0);
+        Span<LightData> lightDataView = [scene.Lights];
+        _lightBuffer.Write(lightDataView, 0);
         _gl.BindBufferBase(BufferTargetARB.ShaderStorageBuffer, 4, _lightBuffer.Handle);
         
         _arbBindless.ProgramUniformHandle(_program.Handle, 0, scene.TheOneTexture.Handle);

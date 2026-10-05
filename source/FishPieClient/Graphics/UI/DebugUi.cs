@@ -126,25 +126,32 @@ public sealed class DebugUi : IDisposable
 
         if (ImGui.CollapsingHeader("Lights"))
         {
+            Span<float> ambColour =
+                [scene.Lights.Ambient.R, scene.Lights.Ambient.G, scene.Lights.Ambient.B];
+            if (ImGui.ColorPicker3("Ambient Colour"u8, ambColour))
+            {
+                scene.Lights.Ambient = new Colour(ambColour[0], ambColour[1], ambColour[2]);
+            }
+            
             Span<float> pos =
-                [scene.Light.Position.X, scene.Light.Position.Y, scene.Light.Position.Z];
+                [scene.Lights.Light.Position.X, scene.Lights.Light.Position.Y, scene.Lights.Light.Position.Z];
             if (ImGui.SliderFloat3("Position"u8, pos, -100.0f, 100.0f))
             {
-                scene.Light = scene.Light with { Position = new Vector3(pos[0], pos[1], pos[2]) };
+                scene.Lights.Light = scene.Lights.Light with { Position = new Vector3(pos[0], pos[1], pos[2]) };
             }
             
             Span<float> colour =
-                [scene.Light.Colour.R, scene.Light.Colour.G, scene.Light.Colour.B];
+                [scene.Lights.Light.Colour.R, scene.Lights.Light.Colour.G, scene.Lights.Light.Colour.B];
             if (ImGui.ColorPicker3("Light Colour"u8, colour))
             {
-                scene.Light = scene.Light with { Colour = new Colour(colour[0], colour[1], colour[2]) };
+                scene.Lights.Light = scene.Lights.Light with { Colour = new Colour(colour[0], colour[1], colour[2]) };
             }
             
             Span<float> atten =
-                [scene.Light.ConstantAttenuation, scene.Light.LinearAttenuation, scene.Light.QuadraticAttenuation];
+                [scene.Lights.Light.ConstantAttenuation, scene.Lights.Light.LinearAttenuation, scene.Lights.Light.QuadraticAttenuation];
             if (ImGui.SliderFloat3("Attenuation"u8, atten, 0.0f, 2.0f))
             {
-                scene.Light = scene.Light with
+                scene.Lights.Light = scene.Lights.Light with
                 {
                     ConstantAttenuation = atten[0],
                     LinearAttenuation = atten[1],
@@ -154,7 +161,7 @@ public sealed class DebugUi : IDisposable
 
             if (_selectedEntity is null)
             {
-                var transform = Matrix4x4.CreateTranslation(scene.Light.Position);
+                var transform = Matrix4x4.CreateTranslation(scene.Lights.Light.Position);
                 var cameraData = scene.Camera.Data;
                 
                 ImGuizmo.Manipulate(cameraData.View,
@@ -164,7 +171,7 @@ public sealed class DebugUi : IDisposable
                     ref transform,
                     out _);
 
-                scene.Light = scene.Light with { Position = transform.Translation };
+                scene.Lights.Light = scene.Lights.Light with { Position = transform.Translation };
             }
         }
         

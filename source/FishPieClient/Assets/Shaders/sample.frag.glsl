@@ -10,6 +10,8 @@ layout(binding = 3, std430) readonly buffer materials {
 };
 
 layout(binding = 4, std430) readonly buffer lights {
+    float ambient_colour[3];
+
     float point_light_pos[3];
     float point_light_colour[3];
     float point_light_attenuation[3];
@@ -47,5 +49,6 @@ layout(location = 0) out vec4 out_colour;
 layout(location = 0, bindless_sampler) uniform sampler2D tex;
 
 void main(void) {
-    out_colour = vec4(calc_point(in_frag_position.xyz, in_normal), 1.0);
+    vec3 amb_colour = vec3(ambient_colour[0], ambient_colour[1], ambient_colour[2]);
+    out_colour = vec4(amb_colour + calc_point(in_frag_position.xyz, in_normal), 1.0);
 }

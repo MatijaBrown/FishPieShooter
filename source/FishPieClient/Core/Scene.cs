@@ -11,6 +11,8 @@ namespace FishPieClient.Core;
 public sealed class Scene : IDisposable
 {
 
+    public LightData Lights;
+    
     public List<Entity> Entities { get; } = [];
     
     public MeshManager MeshManager { get; }
@@ -21,21 +23,23 @@ public sealed class Scene : IDisposable
     
     public Texture TheOneTexture { get; }
     
-    public PointLight Light { get; set; }
-
     public Scene(MeshManager meshManager, MaterialManager materialManager, Camera camera, Texture theOneTexture)
     {
         MeshManager = meshManager;
         MaterialManager = materialManager;
         Camera = camera;
         TheOneTexture = theOneTexture;
-        Light = new PointLight(
-            Position: Vector3.Zero,
-            Colour: Colour.White,
-            ConstantAttenuation: 1.0f,
-            LinearAttenuation: 0.007f,
-            QuadraticAttenuation: 0.0002f
-        );
+        Lights = new LightData()
+        {
+            Ambient = new Colour(0.5f, 0.5f, 0.5f),
+            Light = new PointLight(
+                Position: Vector3.Zero,
+                Colour: Colour.White,
+                ConstantAttenuation: 1.0f,
+                LinearAttenuation: 0.007f,
+                QuadraticAttenuation: 0.0002f
+            )
+        };
     }
 
     public IntersectionResult? IntersectRay(Ray ray)
