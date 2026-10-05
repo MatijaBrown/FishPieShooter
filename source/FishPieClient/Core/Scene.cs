@@ -1,4 +1,6 @@
 using System.Numerics;
+using FishPieClient.Graphics;
+using FishPieClient.Graphics.Lighting;
 using FishPieClient.Graphics.Materials;
 using FishPieClient.Graphics.Mesh;
 using FishPieClient.Graphics.Textures;
@@ -18,6 +20,8 @@ public sealed class Scene : IDisposable
     public Camera Camera { get; }
     
     public Texture TheOneTexture { get; }
+    
+    public PointLight Light { get; set; }
 
     public Scene(MeshManager meshManager, MaterialManager materialManager, Camera camera, Texture theOneTexture)
     {
@@ -25,6 +29,13 @@ public sealed class Scene : IDisposable
         MaterialManager = materialManager;
         Camera = camera;
         TheOneTexture = theOneTexture;
+        Light = new PointLight(
+            Position: Vector3.Zero,
+            Colour: Colour.White,
+            ConstantAttenuation: 1.0f,
+            LinearAttenuation: 0.007f,
+            QuadraticAttenuation: 0.0002f
+        );
     }
 
     public IntersectionResult? IntersectRay(Ray ray)
