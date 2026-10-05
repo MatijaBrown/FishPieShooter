@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text;
 using FishPieClient.Core;
 using FishPieClient.Graphics.Display;
 using FishPieClient.Graphics.Shaders;
@@ -120,6 +121,50 @@ public sealed class DebugUi : IDisposable
                     out _);
 
                 entity.Transform.FromMatrix(transform);
+            }
+        }
+
+        if (ImGui.CollapsingHeader("Lights"))
+        {
+            Span<float> pos =
+                [scene.Light.Position.X, scene.Light.Position.Y, scene.Light.Position.Z];
+            if (ImGui.SliderFloat3("Position"u8, pos, -100.0f, 100.0f))
+            {
+                scene.Light = scene.Light with { Position = new Vector3(pos[0], pos[1], pos[2]) };
+            }
+            
+            Span<float> colour =
+                [scene.Light.Colour.R, scene.Light.Colour.G, scene.Light.Colour.B];
+            if (ImGui.ColorPicker3("Light Colour"u8, colour))
+            {
+                scene.Light = scene.Light with { Colour = new Colour(colour[0], colour[1], colour[2]) };
+            }
+            
+            Span<float> atten =
+                [scene.Light.ConstantAttenuation, scene.Light.LinearAttenuation, scene.Light.QuadraticAttenuation];
+            if (ImGui.SliderFloat3("Attenuation"u8, atten, 0.0f, 2.0f))
+            {
+                scene.Light = scene.Light with
+                {
+                    ConstantAttenuation = atten[0],
+                    LinearAttenuation = atten[1],
+                    QuadraticAttenuation = atten[2]
+                };
+            }
+
+            if (_selectedEntity is null)
+            {
+                var transform = Matrix4x4.CreateTranslation(scene.Light.Position);
+                var cameraData = scene.Camera.Data;
+                
+                ImGuizmo.Manipulate(cameraData.View,
+                    cameraData.Projection,
+                    ImGuizmoOperation.Translate,
+                    ImGuizmoMode.World,
+                    ref transform,
+                    out _);
+
+                scene.Light = scene.Light with { Position = transform.Translation };
             }
         }
         
