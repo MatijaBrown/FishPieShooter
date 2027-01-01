@@ -1,9 +1,9 @@
 namespace FishPieClient.Graphics.Lighting;
 
-public struct LightData
+public struct LightData(Colour ambient, PointLight light)
 {
 
-    public Colour Ambient;
-    public PointLight Light;
-
+    public Colour Ambient = ambient;
+    public PointLight Light = light;
+    
 }
