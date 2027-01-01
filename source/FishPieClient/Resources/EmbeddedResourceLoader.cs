@@ -14,6 +14,9 @@ public sealed class EmbeddedResourceLoader : IResourceLoader
     {
         _assembly = Assembly.GetExecutingAssembly();
         
+        Load("Shaders/imgui.vert.glsl");
+        Load("Shaders/imgui.frag.glsl");
+        
         Load("Shaders/simple.vert.glsl");
         Load("Shaders/simple.frag.glsl");
         

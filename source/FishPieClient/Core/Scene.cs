@@ -19,23 +19,16 @@ public sealed class Scene : IDisposable
     
     public MaterialManager MaterialManager { get; }
     
+    public TextureManager TextureManager { get; }
+    
     public Camera Camera { get; }
-    
-    public Texture TheOneTexture { get; }
-    
-    public Texture TheOneNormal { get; }
-    
-    public Texture TheOneSpecular { get; }
 
-    public Scene(MeshManager meshManager, MaterialManager materialManager, Camera camera, Texture theOneTexture,
-        Texture theOneNormal, Texture theOneSpecular)
+    public Scene(MeshManager meshManager, MaterialManager materialManager, TextureManager textureManager, Camera camera)
     {
         MeshManager = meshManager;
         MaterialManager = materialManager;
+        TextureManager = textureManager;
         Camera = camera;
-        TheOneTexture = theOneTexture;
-        TheOneNormal = theOneNormal;
-        TheOneSpecular = theOneSpecular;
     }
 
     public IntersectionResult? IntersectRay(Ray ray)

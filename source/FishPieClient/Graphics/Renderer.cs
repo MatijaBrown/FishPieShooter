@@ -97,10 +97,8 @@ public sealed class Renderer : IDisposable
         Span<LightData> lightDataView = [scene.Lights];
         _lightBuffer.Write(lightDataView, 0);
         _gl.BindBufferBase(BufferTargetARB.ShaderStorageBuffer, 4, _lightBuffer.Handle);
-        
-        _arbBindless.ProgramUniformHandle(_program.Handle, 0, scene.TheOneTexture.Handle);
-        _arbBindless.ProgramUniformHandle(_program.Handle, 1, scene.TheOneNormal.Handle);
-        _arbBindless.ProgramUniformHandle(_program.Handle, 2, scene.TheOneSpecular.Handle);
+
+        _gl.BindBufferBase(BufferTargetARB.ShaderStorageBuffer, 5, scene.TextureManager.Handle);
         
         _gl.MultiDrawElementsIndirect(
             PrimitiveType.Triangles,

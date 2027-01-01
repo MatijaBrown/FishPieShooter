@@ -6,6 +6,7 @@ using FishPieClient.Graphics.Shaders;
 using FishPieClient.Graphics.UI.ImGuiImpl;
 using FishPieClient.Input;
 using FishPieClient.Maths;
+using FishPieClient.Resources;
 using FishPieClient.Utils;
 using Hexa.NET.ImGui;
 using ImGuizmoSharp;
@@ -44,7 +45,7 @@ public sealed class DebugUi : IDisposable
     private Vector2? _click = null;
     private Entity? _selectedEntity;
     
-    public DebugUi(Window window, GL gl)
+    public DebugUi(Window window, GL gl, IResourceLoader resourceLoader)
     {
         _window = window;
         _gl = gl;
@@ -67,7 +68,7 @@ public sealed class DebugUi : IDisposable
             return;
         }
         
-        if (!ImGuiImplOpenGl.Init(gl))
+        if (!ImGuiImplOpenGl.Init(gl, resourceLoader))
         {
             Log.Error("Failed to init ImGui OpenGL3");
             return;
@@ -92,21 +93,7 @@ public sealed class DebugUi : IDisposable
         foreach (var entity in scene.Entities)
         {
             var material = scene.MaterialManager[entity.MaterialKey];
-
-            if (ImGui.CollapsingHeader(entity.Name))
-            {
-                var colour = (Vector3)material.Colour;
-                
-                var label = $"{entity.Name} colour";
-
-                if (ImGui.ColorPicker3(label, ref colour))
-                {
-                    scene.MaterialManager[entity.MaterialKey] = material with
-                    {
-                        Colour = (Colour)colour
-                    };
-                }
-            }
+            ImGui.CollapsingHeader(entity.Name);
 
             if (entity == _selectedEntity)
             {
