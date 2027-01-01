@@ -1,4 +1,6 @@
 using System.Numerics;
+using FishPieClient.Graphics;
+using FishPieClient.Graphics.Lighting;
 using FishPieClient.Graphics.Materials;
 using FishPieClient.Graphics.Mesh;
 using FishPieClient.Graphics.Textures;
@@ -9,22 +11,24 @@ namespace FishPieClient.Core;
 public sealed class Scene : IDisposable
 {
 
+    public LightData Lights;
+    
     public List<Entity> Entities { get; } = [];
     
     public MeshManager MeshManager { get; }
     
     public MaterialManager MaterialManager { get; }
     
-    public Camera Camera { get; }
+    public TextureManager TextureManager { get; }
     
-    public Texture TheOneTexture { get; }
+    public Camera Camera { get; }
 
-    public Scene(MeshManager meshManager, MaterialManager materialManager, Camera camera, Texture theOneTexture)
+    public Scene(MeshManager meshManager, MaterialManager materialManager, TextureManager textureManager, Camera camera)
     {
         MeshManager = meshManager;
         MaterialManager = materialManager;
+        TextureManager = textureManager;
         Camera = camera;
-        TheOneTexture = theOneTexture;
     }
 
     public IntersectionResult? IntersectRay(Ray ray)

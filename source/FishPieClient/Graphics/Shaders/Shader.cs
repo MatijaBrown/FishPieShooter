@@ -27,8 +27,7 @@ public class Shader : IDisposable
         Handle = _gl.CreateShader(ToNative(type));
         _gl.ObjectLabel(ObjectIdentifier.Shader, Handle, (uint)name.Length, name);
        
-        string code = LoadShaderCode(source);
-        _gl.ShaderSource(Handle, code);
+        _gl.ShaderSource(Handle, source);
         _gl.CompileShader(Handle);
 
         _gl.GetShader(Handle, ShaderParameterName.CompileStatus, out int status);
@@ -43,20 +42,6 @@ public class Shader : IDisposable
     public void Dispose()
     {
         _gl.DeleteShader(Handle);
-    }
-    
-    private static string LoadShaderCode(string shaderName)
-    {
-        var assembly = Assembly.GetExecutingAssembly();
-        using var stream =
-            assembly.GetManifestResourceStream("FishPieClient.Assets.Shaders." + shaderName + ".glsl");
-        if (stream == null)
-        {
-            throw new FileLoadException("Failed to load shader: " + shaderName);
-        }
-                
-        var reader = new StreamReader(stream);
-        return reader.ReadToEnd();
     }
 
     private static ShaderType ToNative(Type type)

@@ -3,9 +3,11 @@ using System.Runtime.InteropServices;
 namespace FishPieClient.Graphics.Materials;
 
 [StructLayout(LayoutKind.Sequential)]
-public struct MaterialData(Colour colour)
+public struct MaterialData(uint albedoTextureIndex, uint normalTextureIndex, uint specularTextureIndex)
 {
 
-    public Colour Colour = colour;
+    public uint AlbedoTextureIndex = albedoTextureIndex;
+    public uint NormalTextureIndex = normalTextureIndex;
+    public uint SpecularTextureIndex = specularTextureIndex;
 
 }

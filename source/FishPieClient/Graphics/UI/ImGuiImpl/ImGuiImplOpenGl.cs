@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
 using FishPieClient.Graphics.Shaders;
+using FishPieClient.Resources;
 using FishPieClient.Utils;
 using Hexa.NET.ImGui;
 using Serilog;
@@ -17,6 +18,7 @@ public static class ImGuiImplOpenGl
     {
         public int GlVersion;
         public required GL Gl;
+        public required IResourceLoader ResourceLoader;
 
         public int GlProfileMask;
         public int MaxTextureSize;
@@ -45,14 +47,15 @@ public static class ImGuiImplOpenGl
     }
     
 
-    public static unsafe bool Init(GL gl)
+    public static unsafe bool Init(GL gl, IResourceLoader resourceLoader)
     {
         var io = ImGui.GetIO();
         Errors.Ensure(io.BackendRendererUserData == null, "Already initialized a renderer backend!");
 
         var bd = new ImGuiImplOpenGlData()
         {
-            Gl = gl
+            Gl = gl,
+            ResourceLoader = resourceLoader
         };
         io.BackendRendererUserData = (void*)GCHandle.ToIntPtr(GCHandle.Alloc(bd));
         io.BackendRendererName = (byte*)SilkMarshal.StringToPtr("imgui_renderer_opengl");
@@ -107,7 +110,7 @@ public static class ImGuiImplOpenGl
         Errors.Ensure(bd != null, "Context or backend not initialized! Did you call ImGuiImplOpenGl.Int()?");
 
         if (bd!.ShaderProgramme == null)
-            CreateDeviceObjects();
+            CreateDeviceObjects(bd.ResourceLoader);
     }
     
     private static unsafe void SetupRenderState(ImDrawDataPtr drawData, int fbWidth, int fbHeight, uint vao)
@@ -400,7 +403,7 @@ public static class ImGuiImplOpenGl
         }
     }
     
-    private static void CreateDeviceObjects()
+    private static void CreateDeviceObjects(IResourceLoader resourceLoader)
     {
         var bd = GetBackendData();
         Errors.Ensure(bd != null, "Context or backend not initialized! Did you call ImGuiImplOpenGl.Int()?");
@@ -417,8 +420,10 @@ public static class ImGuiImplOpenGl
         int lastVertexArray = gl.GetInteger(GetPName.VertexArrayBinding);
         
         // create shaders
-        var vertexShader = new Shader("imgui.vert", Shader.Type.Vertex, "imgui_vertex_shader", gl);
-        var fragmentShader = new Shader("imgui.frag", Shader.Type.Fragment, "imgui_fragment_shader", gl);
+        var vertexShader = new Shader(resourceLoader.LoadString("Shaders/imgui.vert.glsl"),
+            Shader.Type.Vertex, "imgui_vertex_shader", gl);
+        var fragmentShader = new Shader(resourceLoader.LoadString("Shaders/imgui.frag.glsl"),
+            Shader.Type.Fragment, "imgui_fragment_shader", gl);
 
         bd.ShaderProgramme = new ShaderProgram(vertexShader, fragmentShader, "imgui_shader", gl);
 

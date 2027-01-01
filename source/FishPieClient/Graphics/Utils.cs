@@ -63,6 +63,7 @@ public static class Utils
         {
             return components switch
             {
+                ColorComponents.Grey => TextureFormat.Red,
                 ColorComponents.RedGreenBlueAlpha => TextureFormat.Rgba,
                 ColorComponents.RedGreenBlue => TextureFormat.Rgb,
                 _ => throw new NotSupportedException($"Colour Format {components} is not supported")

@@ -9,6 +9,7 @@ public sealed class Texture : IDisposable
     {
         return format switch
         {
+            TextureFormat.Red => includeSize ? GLEnum.R8 : GLEnum.Red,
             TextureFormat.Rgb => includeSize ? GLEnum.Rgb8 : GLEnum.Rgb,
             TextureFormat.Rgba => includeSize ? GLEnum.Rgba8 : GLEnum.Rgba,
             _ => throw new NotSupportedException($"unknown texture format {format}")
@@ -42,7 +43,10 @@ public sealed class Texture : IDisposable
     
     public void Dispose()
     {
-        _api.ArbBindless.MakeTextureHandleNonResident(Handle);
+        if (Handle != 0)
+        {
+            _api.ArbBindless.MakeTextureHandleNonResident(Handle);
+        }
         _api.Gl.DeleteTexture(_textureId);
     }
 

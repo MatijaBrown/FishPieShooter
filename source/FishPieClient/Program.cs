@@ -3,6 +3,7 @@ using System.Numerics;
 using FishPieClient.Core;
 using FishPieClient.Graphics;
 using FishPieClient.Graphics.Display;
+using FishPieClient.Graphics.Lighting;
 using FishPieClient.Graphics.Materials;
 using FishPieClient.Graphics.Mesh;
 using FishPieClient.Graphics.Textures;
@@ -28,12 +29,13 @@ public static class Program
 
     private static GlApi? _glApi;
 
-    private static List<VertexData> Vertices(List<Vector3> positions, List<Vector2> uvs)
+    private static List<VertexData> Vertices(List<Vector3> positions, List<Vector3> tangents, List<Vector3> normals,
+        List<Vector3> bitangents, List<Vector2> uvs)
     {
         var vertices = new List<VertexData>(positions.Count);
-        foreach (var (pos, uv) in positions.Zip(uvs))
+        for (int i = 0; i < positions.Count; i++)
         {
-            vertices.Add(new VertexData(pos, uv));
+            vertices.Add(new VertexData(positions[i], tangents[i], normals[i], bitangents[i], uvs[i]));
         }
 
         return vertices;
@@ -53,6 +55,18 @@ public static class Program
             new(-1.0f, -1.0f, -1.0f),    new(1.0f, -1.0f, -1.0f),     new(1.0f, -1.0f, 1.0f)
         ];
 
+        List<Vector3> normals =
+        [
+            Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ,
+            Vector3.UnitZ, -Vector3.UnitZ, -Vector3.UnitZ,
+            -Vector3.UnitZ, -Vector3.UnitZ, -Vector3.UnitX,
+            -Vector3.UnitX, -Vector3.UnitX, -Vector3.UnitX,
+            Vector3.UnitX, Vector3.UnitX, Vector3.UnitX,
+            Vector3.UnitX, Vector3.UnitY, Vector3.UnitY,
+            Vector3.UnitY, Vector3.UnitY, -Vector3.UnitY,
+            -Vector3.UnitY, -Vector3.UnitY, -Vector3.UnitY
+        ];
+
         List<Vector2> uvs =
         [
             Vector2.Zero, Vector2.UnitX, Vector2.One, Vector2.UnitY, Vector2.Zero, Vector2.UnitX, Vector2.One, Vector2.UnitY,
@@ -67,10 +81,47 @@ public static class Program
             22, 23, 20
         ];
         
-        return new MeshData(
-            Vertices: Vertices(positions, uvs),
+        var mesh = new MeshData(
+            Vertices: Vertices(positions, normals, normals, normals, uvs),
             Indices: indices
         );
+
+        for (int i = 0; i < indices.Count; i += 3)
+        {
+            var v0 = mesh.Vertices[(int)indices[i + 0]];
+            var v1 = mesh.Vertices[(int)indices[i + 1]];
+            var v2 = mesh.Vertices[(int)indices[i + 2]];
+
+            var edge1 = v1.Position - v0.Position;
+            var edge2 = v2.Position - v0.Position;
+
+            var deltaUv1 = v1.Uv - v0.Uv;
+            var deltaUv2 = v2.Uv - v0.Uv;
+            
+            var f = 1.0f / (deltaUv1.X * deltaUv2.Y - deltaUv2.X * deltaUv1.Y);
+
+            var tangent = new Vector3(
+                f * (deltaUv2.Y * edge1.X - deltaUv1.Y * edge2.X),
+                f * (deltaUv2.Y * edge1.Y - deltaUv1.Y * edge2.Y),
+                f * (deltaUv2.Y * edge1.Z - deltaUv1.Y * edge2.Z)
+            );
+
+            mesh.Vertices[(int)indices[i + 0]] = v0 with { Tangent = v0.Tangent + tangent };
+            mesh.Vertices[(int)indices[i + 1]] = v1 with { Tangent = v1.Tangent + tangent };
+            mesh.Vertices[(int)indices[i + 2]] = v2 with { Tangent = v2.Tangent + tangent };
+        }
+
+        for (int i = 0; i < mesh.Vertices.Count; i++)
+        {
+            var v = mesh.Vertices[i];
+            mesh.Vertices[i] = v with
+            {
+                Tangent = Vector3.Normalize(v.Tangent - v.Normal * Vector3.Dot(v.Normal, v.Tangent)),
+                Bitangent = Vector3.Normalize(Vector3.Cross(v.Normal, v.Tangent))
+            };
+        }
+
+        return mesh;
     }
 
     private static Vector3 WalkDirection(Dictionary<Key, bool> keyState, Camera camera)
@@ -131,36 +182,62 @@ public static class Program
             _glApi.Gl.Viewport(0, 0, width, height);
         };
 
-        var resourceLoader = new FileResourceLoader("./Assets");
-        var sandedMetalAlbedoData = resourceLoader.LoadBytes("Textures/sanded_metal/albedo.jpg");
-        var sandedMetalAlbedo = Graphics.Utils.LoadTexture(sandedMetalAlbedoData);
+        var resourceLoader = new EmbeddedResourceLoader();
+        
         var sampler = new Sampler(FilterType.Linear, FilterType.Linear, "simple_sampler", _glApi);
-        var texture = new Texture(sandedMetalAlbedo, "sanded_metal", sampler, _glApi);
+        var textures = new List<Texture>();
+        
+        var naturalBricksAlbedoData = resourceLoader.LoadBytes("Textures/natural_bricks/albedo.jpg");
+        var naturalBricksAlbedo = Graphics.Utils.LoadTexture(naturalBricksAlbedoData);
+        textures.Add(new Texture(naturalBricksAlbedo, "natural_bricks(albedo)", sampler, _glApi));
+        
+        var naturalBricksNormalData = resourceLoader.LoadBytes("Textures/natural_bricks/normal.jpg");
+        var naturalBricksNormal = Graphics.Utils.LoadTexture(naturalBricksNormalData);
+        textures.Add(new Texture(naturalBricksNormal, "natural_bricks(normal)", sampler, _glApi));
+        
+        var naturalBricksSpecularData = resourceLoader.LoadBytes("Textures/natural_bricks/specular.jpg");
+        var naturalBricksSpecular = Graphics.Utils.LoadTexture(naturalBricksSpecularData);
+        textures.Add(new Texture(naturalBricksSpecular, "natural_bricks(specular)", sampler, _glApi));
         
         var meshManager = new MeshManager(_glApi);
         var materialManager = new MaterialManager(_glApi);
-        var renderer = new Renderer(_glApi);
+        var textureManager = new TextureManager(_glApi);
+
+        var texIndex = textureManager.Add(textures);
         
-        var debugUi = new DebugUi(_window, _glApi);
+        var renderer = new Renderer(_glApi, resourceLoader);
+        
+        var debugUi = new DebugUi(_window, _glApi, resourceLoader);
         bool debugMode = false;
         
         var scene = new Scene(
             meshManager: meshManager,
             materialManager: materialManager,
+            textureManager: textureManager,
             camera: new Camera(Vector3.Zero, -Vector3.UnitZ, Vector3.UnitY,
                 MathF.PI / 4.0f,
-                _window.RenderWidth, _window.RenderHeight, 0.1f, 1000.0f),
-            theOneTexture: texture
+                _window.RenderWidth, _window.RenderHeight, 0.1f, 1000.0f)
+        );
+        scene.Lights = new LightData(
+                ambient: new Colour(0.5f, 0.5f, 0.5f),
+                light: new PointLight(
+                    Position: Vector3.Zero,
+                    Colour: new Colour(1.0f, 1.0f, 1.0f),
+                    ConstantAttenuation: 1.0f,
+                    LinearAttenuation: 0.007f,
+                    QuadraticAttenuation: 0.0002f,
+                    SpecularPower: 32.0f
+                )
         );
         
         var materialKeyRed = materialManager.Add(new MaterialData(
-            new Colour(1.0f, 0.0f, 0.0f)
+            texIndex, texIndex + 1, texIndex + 2
         ));
         var materialKeyBlue = materialManager.Add(new MaterialData(
-            new Colour(0.0f, 0.0f, 1.0f)
+            texIndex, texIndex + 1, texIndex + 2
         ));
         var materialKeyGreen = materialManager.Add(new MaterialData(
-            new Colour(0.0f, 1.0f, 0.0f)
+            texIndex, texIndex + 1, texIndex + 2
         ));
         
         materialManager.Remove(materialKeyBlue);
@@ -245,10 +322,10 @@ public static class Program
         scene.Dispose();
         debugUi.Dispose();
         renderer.Dispose();
+        textureManager.Dispose();
         materialManager.Dispose();
         meshManager.Dispose();
 
-        texture.Dispose();
         sampler.Dispose();
         resourceLoader.Dispose();
         
