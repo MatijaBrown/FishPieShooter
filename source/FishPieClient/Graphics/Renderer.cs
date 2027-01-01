@@ -6,6 +6,7 @@ using FishPieClient.Graphics.Commands;
 using FishPieClient.Graphics.Data;
 using FishPieClient.Graphics.Lighting;
 using FishPieClient.Graphics.Shaders;
+using FishPieClient.Resources;
 using Silk.NET.OpenGL;
 using Silk.NET.OpenGL.Extensions.ARB;
 using Shader = FishPieClient.Graphics.Shaders.Shader;
@@ -15,10 +16,12 @@ namespace FishPieClient.Graphics;
 public sealed class Renderer : IDisposable
 {
 
-    private static ShaderProgram CreateProgram(GL gl)
+    private static ShaderProgram CreateProgram(GL gl, IResourceLoader resourceLoader)
     {
-        var sampleVert = new Shader("sample.vert", Shader.Type.Vertex, "sample_vertex_shader", gl);
-        var sampleFrag = new Shader("sample.frag", Shader.Type.Fragment, "sample_fragment_shader", gl);
+        var sampleVert = new Shader(resourceLoader.LoadString("Shaders/simple.vert.glsl"),
+            Shader.Type.Vertex, "simple_vertex_shader", gl);
+        var sampleFrag = new Shader(resourceLoader.LoadString("Shaders/simple.frag.glsl"),
+            Shader.Type.Fragment, "simple_fragment_shader", gl);
 
         var prog = new ShaderProgram(sampleVert, sampleFrag, "sample_prog", gl);
 
@@ -41,7 +44,7 @@ public sealed class Renderer : IDisposable
     
     private MultiBuffer<PersistentBuffer<ObjectData>, ObjectData> _objectDataBuffer;
 
-    public Renderer(GlApi api)
+    public Renderer(GlApi api, IResourceLoader resourceLoader)
     {
         _gl = api.Gl;
         _arbBindless = api.ArbBindless;
@@ -53,7 +56,7 @@ public sealed class Renderer : IDisposable
         
         _objectDataBuffer = PersistentBuffer<ObjectData>.CreateMultiBuffer(1, "object_data_buffer", _gl);
         
-        _program = CreateProgram(_gl);
+        _program = CreateProgram(_gl, resourceLoader);
         
         _dummyVao = _gl.GenVertexArray();
         _gl.BindVertexArray(_dummyVao);
