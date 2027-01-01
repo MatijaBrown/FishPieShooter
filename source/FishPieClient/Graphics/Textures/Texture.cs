@@ -43,7 +43,10 @@ public sealed class Texture : IDisposable
     
     public void Dispose()
     {
-        _api.ArbBindless.MakeTextureHandleNonResident(Handle);
+        if (Handle != 0)
+        {
+            _api.ArbBindless.MakeTextureHandleNonResident(Handle);
+        }
         _api.Gl.DeleteTexture(_textureId);
     }
 
