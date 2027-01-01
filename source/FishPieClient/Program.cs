@@ -186,13 +186,17 @@ public static class Program
         
         var sampler = new Sampler(FilterType.Linear, FilterType.Linear, "simple_sampler", _glApi);
         
-        var naturalBricksAlbedoData = resourceLoader.LoadBytes("Textures/natural_bricks/albedo.jpg");
+        var naturalBricksAlbedoData = resourceLoader.LoadBytes("Textures/sanded_metal/albedo.jpg");
         var naturalBricksAlbedo = Graphics.Utils.LoadTexture(naturalBricksAlbedoData);
         var naturalBricksAlbedoTexture = new Texture(naturalBricksAlbedo, "natural_bricks(albedo)", sampler, _glApi);
         
-        var naturalBricksNormalData = resourceLoader.LoadBytes("Textures/natural_bricks/normal.jpg");
+        var naturalBricksNormalData = resourceLoader.LoadBytes("Textures/sanded_metal/normal.jpg");
         var naturalBricksNormal = Graphics.Utils.LoadTexture(naturalBricksNormalData);
         var naturalBricksNormalTexture = new Texture(naturalBricksNormal, "natural_bricks(normal)", sampler, _glApi);
+        
+        var naturalBricksSpecularData = resourceLoader.LoadBytes("Textures/sanded_metal/specular.jpg");
+        var naturalBricksSpecular = Graphics.Utils.LoadTexture(naturalBricksSpecularData);
+        var naturalBricksSpecularTexture = new Texture(naturalBricksSpecular, "natural_bricks(specular)", sampler, _glApi);
         
         var meshManager = new MeshManager(_glApi);
         var materialManager = new MaterialManager(_glApi);
@@ -208,7 +212,8 @@ public static class Program
                 MathF.PI / 4.0f,
                 _window.RenderWidth, _window.RenderHeight, 0.1f, 1000.0f),
             theOneTexture: naturalBricksAlbedoTexture,
-            theOneNormal: naturalBricksNormalTexture
+            theOneNormal: naturalBricksNormalTexture,
+            theOneSpecular: naturalBricksSpecularTexture
         );
         scene.Lights = new LightData(
                 ambient: new Colour(0.5f, 0.5f, 0.5f),
@@ -217,7 +222,8 @@ public static class Program
                     Colour: new Colour(1.0f, 1.0f, 1.0f),
                     ConstantAttenuation: 1.0f,
                     LinearAttenuation: 0.007f,
-                    QuadraticAttenuation: 0.0002f
+                    QuadraticAttenuation: 0.0002f,
+                    SpecularPower: 32.0f
                 )
         );
         
@@ -318,6 +324,7 @@ public static class Program
 
         naturalBricksAlbedoTexture.Dispose();
         naturalBricksNormalTexture.Dispose();
+        naturalBricksSpecularTexture.Dispose();
         sampler.Dispose();
         resourceLoader.Dispose();
         
