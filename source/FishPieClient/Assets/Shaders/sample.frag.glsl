@@ -41,14 +41,23 @@ vec3 get_colour(uint index) {
 
 layout(location = 0) flat in uint in_material_id;
 layout(location = 1) in vec2 in_uv;
-layout(location = 2) in vec3 in_normal;
-layout(location = 3) in vec4 in_frag_position;
+layout(location = 2) in vec4 in_frag_position;
+layout(location = 3) in mat3 in_tbn;
 
 layout(location = 0) out vec4 out_colour;
 
-layout(location = 0, bindless_sampler) uniform sampler2D tex;
+layout(location = 0, bindless_sampler) uniform sampler2D albedo_tex;
+layout(location = 1, bindless_sampler) uniform sampler2D normal_tex;
 
 void main(void) {
+    vec3 n = texture(normal_tex, in_uv).xyz;
+    n = (n * 2.0) - 1.0;
+    n = normalize(in_tbn * n);
+
+    vec3 albedo = texture(albedo_tex, in_uv).rgb;
+
     vec3 amb_colour = vec3(ambient_colour[0], ambient_colour[1], ambient_colour[2]);
-    out_colour = vec4(amb_colour + calc_point(in_frag_position.xyz, in_normal), 1.0);
+    vec3 point_colour = calc_point(in_frag_position.xyz, n);
+
+    out_colour = vec4(albedo * (amb_colour + point_colour), 1.0);
 }

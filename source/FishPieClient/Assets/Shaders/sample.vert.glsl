@@ -2,7 +2,9 @@
 
 struct VertexData {
     float position[3];
+    float tangent[3];
     float normal[3];
+    float bitangent[3];
     float uv[2];
 };
 
@@ -40,11 +42,27 @@ vec3 get_position(uint index) {
     );
 }
 
+vec3 get_tangent(uint index) {
+    return vec3(
+        data[index].tangent[0],
+        data[index].tangent[1],
+        data[index].tangent[2]
+    );
+}
+
 vec3 get_normal(uint index) {
     return vec3(
         data[index].normal[0],
         data[index].normal[1],
         data[index].normal[2]
+    );
+}
+
+vec3 get_bitangent(uint index) {
+    return vec3(
+        data[index].bitangent[0],
+        data[index].bitangent[1],
+        data[index].bitangent[2]
     );
 }
 
@@ -55,16 +73,22 @@ vec2 get_uv(uint index) {
     );
 }
 
-layout(location = 0) flat out uint out_material_id;
+layout(location = 0) out flat uint out_material_id;
 layout(location = 1) out vec2 out_uv;
-layout(location = 2) out vec3 out_normal;
-layout(location = 3) out vec4 out_frag_position;
+layout(location = 2) out vec4 out_frag_position;
+layout(location = 3) out mat3 out_tbn;
 
 void main(void) {
+    mat3 normal_mat = transpose(inverse(mat3(object_data[gl_DrawID].model)));
+
     out_frag_position = object_data[gl_DrawID].model * vec4(get_position(gl_VertexID), 1.0);
     gl_Position = projection * view * out_frag_position;
 
     out_material_id = object_data[gl_DrawID].index;
     out_uv = get_uv(gl_VertexID);
-    out_normal = get_normal(gl_VertexID);
+
+    vec3 t = normalize(vec3(object_data[gl_DrawID].model * vec4(get_tangent(gl_VertexID), 0.0)));
+    vec3 b = normalize(vec3(object_data[gl_DrawID].model * vec4(get_bitangent(gl_VertexID), 0.0)));
+    vec3 n = normalize(vec3(object_data[gl_DrawID].model * vec4(get_normal(gl_VertexID), 0.0)));
+    out_tbn = mat3(t, b, n);
 }
