@@ -5,6 +5,14 @@ struct MaterialData {
     float colour[3];
 };
 
+layout(binding = 1, std430) readonly buffer camera {
+    mat4 view;
+    mat4 projection;
+    float camera_position[3];
+
+    float _pad;
+};
+
 layout(binding = 3, std430) readonly buffer materials {
     MaterialData material_data[];
 };
@@ -15,21 +23,8 @@ layout(binding = 4, std430) readonly buffer lights {
     float point_light_pos[3];
     float point_light_colour[3];
     float point_light_attenuation[3];
+    float point_light_specular_power;
 };
-
-vec3 calc_point(vec3 frag_position, vec3 n) {
-    vec3 pos = vec3(point_light_pos[0], point_light_pos[1], point_light_pos[2]);
-    vec3 colour = vec3(point_light_colour[0], point_light_colour[1], point_light_colour[2]);
-    vec3 attenuation = vec3(point_light_attenuation[0], point_light_attenuation[1], point_light_attenuation[2]);
-
-    float distance = length(pos - frag_position);
-    float att = 1.0 / (attenuation.x + (attenuation.y * distance) + (attenuation.z * distance * distance));
-
-    vec3 light_dir = normalize(pos - frag_position);
-    float diff = max(dot(n, light_dir), 0.0);
-
-    return diff * att * colour;
-}
 
 vec3 get_colour(uint index) {
     return vec3(
@@ -48,6 +43,31 @@ layout(location = 0) out vec4 out_colour;
 
 layout(location = 0, bindless_sampler) uniform sampler2D albedo_tex;
 layout(location = 1, bindless_sampler) uniform sampler2D normal_tex;
+layout(location = 2, bindless_sampler) uniform sampler2D specular_tex;
+
+vec3 calc_point(vec3 frag_position, vec3 n) {
+    vec3 pos = vec3(point_light_pos[0], point_light_pos[1], point_light_pos[2]);
+    vec3 colour = vec3(point_light_colour[0], point_light_colour[1], point_light_colour[2]);
+    vec3 attenuation = vec3(point_light_attenuation[0], point_light_attenuation[1], point_light_attenuation[2]);
+
+    float distance = length(pos - frag_position);
+    float att = 1.0 / (attenuation.x + (attenuation.y * distance) + (attenuation.z * distance * distance));
+
+    vec3 light_dir = normalize(pos - frag_position);
+    float diff = max(dot(n, light_dir), 0.0);
+
+    vec3 camera_pos = vec3(
+        camera_position[0],
+        camera_position[1],
+        camera_position[2]
+    );
+
+    vec3 reflect_dir = reflect(-light_dir, n);
+    float spec = pow(max(dot(normalize(camera_pos - frag_position), reflect_dir), 0.0), point_light_specular_power)
+                    * texture(specular_tex, in_uv).r;
+
+    return (diff + spec) * att * colour;
+}
 
 void main(void) {
     vec3 n = texture(normal_tex, in_uv).xyz;

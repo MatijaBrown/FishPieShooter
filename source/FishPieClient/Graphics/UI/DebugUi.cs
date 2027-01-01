@@ -146,6 +146,10 @@ public sealed class DebugUi : IDisposable
             {
                 scene.Lights.Light = scene.Lights.Light with { Colour = new Colour(colour[0], colour[1], colour[2]) };
             }
+
+            float specularPower = scene.Lights.Light.SpecularPower;
+            ImGui.SliderFloat("Power", ref specularPower, 0.0f, 100.0f);
+            scene.Lights.Light.SpecularPower = specularPower;
             
             Span<float> atten =
                 [scene.Lights.Light.ConstantAttenuation, scene.Lights.Light.LinearAttenuation, scene.Lights.Light.QuadraticAttenuation];

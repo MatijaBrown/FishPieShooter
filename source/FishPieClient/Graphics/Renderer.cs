@@ -97,6 +97,7 @@ public sealed class Renderer : IDisposable
         
         _arbBindless.ProgramUniformHandle(_program.Handle, 0, scene.TheOneTexture.Handle);
         _arbBindless.ProgramUniformHandle(_program.Handle, 1, scene.TheOneNormal.Handle);
+        _arbBindless.ProgramUniformHandle(_program.Handle, 2, scene.TheOneSpecular.Handle);
         
         _gl.MultiDrawElementsIndirect(
             PrimitiveType.Triangles,

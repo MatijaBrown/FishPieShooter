@@ -25,24 +25,17 @@ public sealed class Scene : IDisposable
     
     public Texture TheOneNormal { get; }
     
-    public Scene(MeshManager meshManager, MaterialManager materialManager, Camera camera, Texture theOneTexture, Texture theOneNormal)
+    public Texture TheOneSpecular { get; }
+
+    public Scene(MeshManager meshManager, MaterialManager materialManager, Camera camera, Texture theOneTexture,
+        Texture theOneNormal, Texture theOneSpecular)
     {
         MeshManager = meshManager;
         MaterialManager = materialManager;
         Camera = camera;
         TheOneTexture = theOneTexture;
         TheOneNormal = theOneNormal;
-        Lights = new LightData()
-        {
-            Ambient = new Colour(0.5f, 0.5f, 0.5f),
-            Light = new PointLight(
-                Position: Vector3.Zero,
-                Colour: Colour.White,
-                ConstantAttenuation: 1.0f,
-                LinearAttenuation: 0.007f,
-                QuadraticAttenuation: 0.0002f
-            )
-        };
+        TheOneSpecular = theOneSpecular;
     }
 
     public IntersectionResult? IntersectRay(Ray ray)
