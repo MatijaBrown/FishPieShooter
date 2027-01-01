@@ -51,7 +51,6 @@ public static class Utils
 
     public static TextureData LoadTexture(byte[] textureData)
     {
-        StbImage.stbi_set_flip_vertically_on_load(1);
         var image = ImageResult.FromMemory(textureData);
         return new TextureData(
             Width: (uint)image.Width,
@@ -64,6 +63,7 @@ public static class Utils
         {
             return components switch
             {
+                ColorComponents.Grey => TextureFormat.Red,
                 ColorComponents.RedGreenBlueAlpha => TextureFormat.Rgba,
                 ColorComponents.RedGreenBlue => TextureFormat.Rgb,
                 _ => throw new NotSupportedException($"Colour Format {components} is not supported")
