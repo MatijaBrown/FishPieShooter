@@ -31,42 +31,45 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Assets\Shaders\" />
-    </ItemGroup>
-
-    <ItemGroup>
       <None Remove="Assets\Shaders\simple.vert.glsl" />
-      <None Update="Assets\Textures\natural_bricks\albedo.jpg">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </None>
-      <None Update="Assets\Textures\natural_bricks\normal.jpg">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </None>
-      <None Update="Assets\Textures\natural_bricks\specular.jpg">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </None>
-      <None Update="Assets\Textures\sanded_metal\albedo.jpg">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </None>
-      <None Update="Assets\Textures\sanded_metal\normal.jpg">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </None>
-      <None Update="Assets\Textures\sanded_metal\specular.jpg">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </None>
     </ItemGroup>
 
     <ItemGroup>
       <None Remove="Assets\Shaders\sample.vert.glsl" />
-      <EmbeddedResource Include="Assets\Shaders\sample.vert.glsl" />
+      <EmbeddedResource Include="Assets\Shaders\simple.vert.glsl" />
       <None Remove="Assets\Shaders\sample.frag.glsl" />
-      <EmbeddedResource Include="Assets\Shaders\sample.frag.glsl" />
       <None Remove="Assets\Shaders\imgui.frag.glsl" />
       <EmbeddedResource Include="Assets\Shaders\imgui.frag.glsl" />
       <None Remove="Assets\Shaders\imgui.vert.glsl" />
       <EmbeddedResource Include="Assets\Shaders\imgui.vert.glsl" />
       <None Remove="Assets\Shaders\debug.vert.glsl" />
       <None Remove="Assets\Shaders\debug.frag.glsl" />
+      <None Remove="Assets\Shaders\simple.frag.glsl" />
+      <EmbeddedResource Include="Assets\Shaders\simple.frag.glsl" />
+      <None Remove="Assets\Textures\natural_bricks\albedo.jpg" />
+      <EmbeddedResource Include="Assets\Textures\natural_bricks\albedo.jpg">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </EmbeddedResource>
+      <None Remove="Assets\Textures\natural_bricks\normal.jpg" />
+      <EmbeddedResource Include="Assets\Textures\natural_bricks\normal.jpg">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </EmbeddedResource>
+      <None Remove="Assets\Textures\natural_bricks\specular.jpg" />
+      <EmbeddedResource Include="Assets\Textures\natural_bricks\specular.jpg">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </EmbeddedResource>
+      <None Remove="Assets\Textures\sanded_metal\albedo.jpg" />
+      <EmbeddedResource Include="Assets\Textures\sanded_metal\albedo.jpg">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </EmbeddedResource>
+      <None Remove="Assets\Textures\sanded_metal\normal.jpg" />
+      <EmbeddedResource Include="Assets\Textures\sanded_metal\normal.jpg">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </EmbeddedResource>
+      <None Remove="Assets\Textures\sanded_metal\specular.jpg" />
+      <EmbeddedResource Include="Assets\Textures\sanded_metal\specular.jpg">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </EmbeddedResource>
     </ItemGroup>
 
     <ItemGroup>

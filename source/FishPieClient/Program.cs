@@ -182,25 +182,25 @@ public static class Program
             _glApi.Gl.Viewport(0, 0, width, height);
         };
 
-        var resourceLoader = new FileResourceLoader("./Assets");
+        IResourceLoader resourceLoader = new EmbeddedResourceLoader();
         
         var sampler = new Sampler(FilterType.Linear, FilterType.Linear, "simple_sampler", _glApi);
         
-        var naturalBricksAlbedoData = resourceLoader.LoadBytes("Textures/sanded_metal/albedo.jpg");
+        var naturalBricksAlbedoData = resourceLoader.LoadBytes("Textures/natural_bricks/albedo.jpg");
         var naturalBricksAlbedo = Graphics.Utils.LoadTexture(naturalBricksAlbedoData);
         var naturalBricksAlbedoTexture = new Texture(naturalBricksAlbedo, "natural_bricks(albedo)", sampler, _glApi);
         
-        var naturalBricksNormalData = resourceLoader.LoadBytes("Textures/sanded_metal/normal.jpg");
+        var naturalBricksNormalData = resourceLoader.LoadBytes("Textures/natural_bricks/normal.jpg");
         var naturalBricksNormal = Graphics.Utils.LoadTexture(naturalBricksNormalData);
         var naturalBricksNormalTexture = new Texture(naturalBricksNormal, "natural_bricks(normal)", sampler, _glApi);
         
-        var naturalBricksSpecularData = resourceLoader.LoadBytes("Textures/sanded_metal/specular.jpg");
+        var naturalBricksSpecularData = resourceLoader.LoadBytes("Textures/natural_bricks/specular.jpg");
         var naturalBricksSpecular = Graphics.Utils.LoadTexture(naturalBricksSpecularData);
         var naturalBricksSpecularTexture = new Texture(naturalBricksSpecular, "natural_bricks(specular)", sampler, _glApi);
         
         var meshManager = new MeshManager(_glApi);
         var materialManager = new MaterialManager(_glApi);
-        var renderer = new Renderer(_glApi);
+        var renderer = new Renderer(_glApi, resourceLoader);
         
         var debugUi = new DebugUi(_window, _glApi);
         bool debugMode = false;
