@@ -96,6 +96,7 @@ public sealed class Renderer : IDisposable
         _gl.BindBufferBase(BufferTargetARB.ShaderStorageBuffer, 4, _lightBuffer.Handle);
         
         _arbBindless.ProgramUniformHandle(_program.Handle, 0, scene.TheOneTexture.Handle);
+        _arbBindless.ProgramUniformHandle(_program.Handle, 1, scene.TheOneNormal.Handle);
         
         _gl.MultiDrawElementsIndirect(
             PrimitiveType.Triangles,

@@ -23,12 +23,15 @@ public sealed class Scene : IDisposable
     
     public Texture TheOneTexture { get; }
     
-    public Scene(MeshManager meshManager, MaterialManager materialManager, Camera camera, Texture theOneTexture)
+    public Texture TheOneNormal { get; }
+    
+    public Scene(MeshManager meshManager, MaterialManager materialManager, Camera camera, Texture theOneTexture, Texture theOneNormal)
     {
         MeshManager = meshManager;
         MaterialManager = materialManager;
         Camera = camera;
         TheOneTexture = theOneTexture;
+        TheOneNormal = theOneNormal;
         Lights = new LightData()
         {
             Ambient = new Colour(0.5f, 0.5f, 0.5f),
