@@ -13,19 +13,17 @@ public class Camera
     }
 
     private CameraData _data;
-
-    private Vector3 _position;
     
     private float _pitch;
     private float _yaw;
 
     public Vector3 Position
     {
-        get => _position;
+        get => _data.Position;
         set
         {
-            _position = value;
-            _data.View = Matrix4x4.CreateLookAt(_position, _position + Direction, Up);
+            _data.Position = value;
+            _data.View = Matrix4x4.CreateLookAt(_data.Position, _data.Position + Direction, Up);
         }
     }
 
@@ -67,9 +65,9 @@ public class Camera
         _data = new CameraData
         {
             View = Matrix4x4.CreateLookAt(position, lookAt, up),
-            Projection = Matrix4x4.CreatePerspectiveFieldOfView(fov, width / height, nearPlane, farPlane)
+            Projection = Matrix4x4.CreatePerspectiveFieldOfView(fov, width / height, nearPlane, farPlane),
+            Position = position,
         };
-        _position = position;
         Direction = lookAt;
         Up = up;
         Right = Vector3.Normalize(Vector3.Cross(Direction, Up));
@@ -82,7 +80,7 @@ public class Camera
         FarPlane = farPlane;
 
         Direction = CreateDirection(_pitch, _yaw);
-        _data.View = Matrix4x4.CreateLookAt(_position, _position + Direction, Up);
+        _data.View = Matrix4x4.CreateLookAt(_data.Position, _data.Position + Direction, Up);
         AdjustPitch(0.0f);
     }
 
@@ -91,9 +89,9 @@ public class Camera
         _data = new CameraData()
         {
             View = Matrix4x4.CreateLookAt(Vector3.UnitZ, Vector3.Zero, Vector3.UnitY),
-            Projection = Matrix4x4.CreateOrthographic(width, height, 0.0f, depth)
+            Projection = Matrix4x4.CreateOrthographic(width, height, 0.0f, depth),
+            Position = Vector3.UnitZ
         };
-        _position = Vector3.UnitZ;
         Direction = -Vector3.UnitZ;
         Up = Vector3.UnitY;
         Right = Vector3.Normalize(Vector3.Cross(Direction, Up));
@@ -115,7 +113,7 @@ public class Camera
         Right = Vector3.Normalize(Vector3.Cross(Direction, worldUp));
         Up = Vector3.Normalize(Vector3.Cross(Right, Direction));
         
-        _data.View = Matrix4x4.CreateLookAt(_position, _position + Direction, Up);
+        _data.View = Matrix4x4.CreateLookAt(_data.Position, _data.Position + Direction, Up);
     }
 
     public void AdjustPitch(float adjust)
@@ -131,14 +129,14 @@ public class Camera
         Right = Vector3.Normalize(Vector3.Cross(Direction, worldUp));
         Up = Vector3.Normalize(Vector3.Cross(Right, Direction));
         
-        _data.View = Matrix4x4.CreateLookAt(_position, _position + Direction, Up);
+        _data.View = Matrix4x4.CreateLookAt(_data.Position, _data.Position + Direction, Up);
     }
 
     public void Translate(Vector3 translation)
     {
-        _position += translation;
+        _data.Position += translation;
         Direction = CreateDirection(_pitch, _yaw);
-        _data.View = Matrix4x4.CreateLookAt(_position, _position + Direction, Up);
+        _data.View = Matrix4x4.CreateLookAt(_data.Position, _data.Position + Direction, Up);
     }
     
 }
